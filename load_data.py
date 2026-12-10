@@ -1,6 +1,6 @@
-import psycopg2
-from db import get_connection
-import seed_data
+﻿import psycopg2
+from app.db.connection import get_connection
+from scripts import seed_data
 
 
 def load_teams(cur):
@@ -82,4 +82,5 @@ def main():
         conn.close()
 
 
-main()
+if __name__ == "__main__":
+    main()

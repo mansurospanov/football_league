@@ -1,7 +1,7 @@
-import random
+﻿import random
 
 import psycopg2
-from db import get_connection
+from app.db.connection import get_connection
 
 random.seed(7)
 
@@ -47,4 +47,5 @@ def main():
         conn.close()
 
 
-main()
+if __name__ == "__main__":
+    main()

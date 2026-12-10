@@ -1,7 +1,7 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 import psycopg2
-from db import get_connection
+from app.db.connection import get_connection
 
 SCHEMA_FILE = Path(__file__).parent / "sql" / "schema.sql"
 
@@ -21,4 +21,5 @@ def main():
         conn.close()
 
 
-main()
+if __name__ == "__main__":
+    main()

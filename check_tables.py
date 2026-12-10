@@ -1,5 +1,5 @@
-import psycopg2
-from db import get_connection
+﻿import psycopg2
+from app.db.connection import get_connection
 
 TABLES = ["teams", "players", "matches", "goals", "cards", "users"]
 
@@ -55,4 +55,5 @@ def main():
     print("\nТестовые данные откатены, таблицы остались пустыми.")
 
 
-main()
+if __name__ == "__main__":
+    main()

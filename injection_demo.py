@@ -1,4 +1,4 @@
-from db import get_connection
+﻿from app.db.connection import get_connection
 
 
 def find_unsafe(cur, name):
@@ -27,4 +27,5 @@ def main():
     conn.close()
 
 
-main()
+if __name__ == "__main__":
+    main()

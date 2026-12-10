@@ -1,5 +1,5 @@
-import psycopg2
-from db import get_connection
+﻿import psycopg2
+from app.db.connection import get_connection
 
 
 def main():
@@ -23,4 +23,5 @@ def main():
     print("Подключение работает!")
 
 
-main()
+if __name__ == "__main__":
+    main()
