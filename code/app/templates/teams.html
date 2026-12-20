@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import dot %}
+{% block title %}Команды · Футбольная лига{% endblock %}
+
+{% block content %}
+<h1>Команды</h1>
+<p class="sub">В лиге {{ rows|length }} команд. Нажмите на команду, чтобы увидеть состав и матчи.</p>
+<div class="grid">
+  {% for t in rows %}
+  <a class="team" href="{{ url_for('public.team_detail', team_id=t.team_id) }}" style="--tc:{{ t.color|safe_color }}">
+    <b>{{ t.name }}</b>
+    <span>{{ t.city }}{% if t.stadium %}, {{ t.stadium }}{% endif %}</span>
+    <span class="tstat">{{ places[t.team_id] }}-е место, {{ t.points }} очк.</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "macros.html" import ovr, match_row %}
+{% block title %}{{ t.name }} · Футбольная лига{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{{ url_for('public.teams') }}">Все команды</a></p>
+<section class="teamhead" style="--tc:{{ t.color|safe_color }}">
+  <h1>{{ t.name }}</h1>
+  <p>{{ t.city }}{% if t.stadium %}, стадион «{{ t.stadium }}»{% endif %}{% if t.founded_year %}, основан в {{ t.founded_year }} году{% endif %}</p>
+  {% if s %}
+  <ul class="facts">
+    <li><b class="num">{{ place }}</b> место</li>
+    <li><b class="num">{{ s.points }}</b> очков</li>
+    <li><b class="num">{{ s.wins }}-{{ s.draws }}-{{ s.losses }}</b> победы, ничьи, поражения</li>
+    <li><b class="num">{{ s.goals_for }}:{{ s.goals_against }}</b> мячи</li>
+  </ul>
+  {% endif %}
+</section>
+
+<div class="cols">
+  <section>
+    <h2>Состав</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>№</th><th>Игрок</th><th class="hide-sm">Позиция</th><th>Возраст</th><th>OVR</th><th class="hide-sm">POT</th></tr></thead>
+        <tbody>
+        {% for p in squad %}
+          <tr data-player="{{ p.player_id }}" tabindex="0">
+            <td>{{ p.shirt_number }}</td><td><b>{{ p.full_name }}</b></td><td class="hide-sm">{{ p.position|pos_ru }}</td>
+            <td>{{ p.age if p.age is not none else '—' }}</td><td>{{ ovr(p.overall) }}</td><td class="hide-sm">{{ p.potential }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <aside>
+    <h2>Матчи команды</h2>
+    <div class="stack">
+      {% for m in matches %}{{ match_row(m) }}{% endfor %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

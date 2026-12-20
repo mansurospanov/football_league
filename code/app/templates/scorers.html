@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Бомбардиры · Футбольная лига{% endblock %}
+
+{% block content %}
+<h1>Бомбардиры</h1>
+<p class="sub">Данные из представления <code>v_top_scorers</code>. Автоголы не считаются. Нажмите на игрока, чтобы открыть его карточку.</p>
+<div class="tw">
+  <table>
+    <thead><tr><th>#</th><th>Игрок</th><th>Команда</th><th>Голы</th><th>Передачи</th></tr></thead>
+    <tbody>
+    {% for s in rows %}
+      <tr data-player="{{ s.player_id }}" tabindex="0">
+        <td>{{ loop.index }}</td><td><b>{{ s.player }}</b></td><td>{{ s.team }}</td><td class="pts">{{ s.goals }}</td><td>{{ s.assists }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">Голов пока нет.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

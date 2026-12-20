@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Футбольная лига{% endblock %}
+
+{% block content %}
+<section class="errbox">
+  <p class="num code">{{ code }}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ text }}</p>
+  <p><a class="btn" href="{{ url_for('public.standings') }}">К турнирной таблице</a></p>
+</section>
+{% endblock %}

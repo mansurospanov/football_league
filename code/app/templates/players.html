@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import dot, ovr, pager %}
+{% block title %}Игроки · Футбольная лига{% endblock %}
+
+{% block content %}
+<h1>Игроки</h1>
+<p class="sub">Нажмите на игрока, чтобы открыть карточку с характеристиками, рейтингом и потенциалом.</p>
+
+<form class="filters" method="get" action="{{ url_for('public.players') }}">
+  <label>Команда
+    <select name="team" data-autosubmit>
+      <option value="">Все команды</option>
+      {% for t in teams %}<option value="{{ t.team_id }}"{% if t.team_id == team_id %} selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Позиция
+    <select name="pos" data-autosubmit>
+      <option value="">Все позиции</option>
+      {% for code, name in POSITIONS.items() %}<option value="{{ code }}"{% if code == pos %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Поиск по имени
+    <input type="search" name="q" value="{{ q }}" maxlength="60" placeholder="Например, Ахметов">
+  </label>
+  <button class="btn" type="submit">Показать</button>
+</form>
+
+<p class="sub">Найдено игроков: {{ total }}.</p>
+<div class="tw">
+  <table>
+    <thead><tr><th>Игрок</th><th>Команда</th><th class="hide-sm">Позиция</th><th>Возраст</th><th>OVR</th><th>POT</th></tr></thead>
+    <tbody>
+    {% for p in rows %}
+      <tr data-player="{{ p.player_id }}" tabindex="0">
+        <td><b>{{ p.full_name }}</b></td>
+        <td>{{ dot(p.team_color) }}{{ p.team }}</td>
+        <td class="hide-sm">{{ p.position|pos_ru }}</td>
+        <td>{{ p.age if p.age is not none else '—' }}</td>
+        <td>{{ ovr(p.overall) }}</td>
+        <td>{{ p.potential }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="empty">По этим условиям игроков нет. Сбросьте фильтры или измените запрос.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ pager('public.players', page, pages, {'team': team_id, 'pos': pos or None, 'q': q or None}) }}
+{% endblock %}

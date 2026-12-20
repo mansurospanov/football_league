@@ -1,0 +1,58 @@
+{# Общие кусочки страниц #}
+
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro dot(color) %}<span class="dot" style="background:{{ color|safe_color }}"></span>{% endmacro %}
+
+{# Значок рейтинга: цвет зависит от OVR (золото, серебро, бронза) #}
+{% macro ovr(value) %}<span class="ovb t-{{ value|tier }}">{{ value }}</span>{% endmacro %}
+
+{% macro score(m) %}{% if m.home_score is not none and m.away_score is not none %}{{ m.home_score }} : {{ m.away_score }}{% else %}– : –{% endif %}{% endmacro %}
+
+{% macro status_label(m) %}{% if m.status == 'finished' %}Завершён{% elif m.home_score is not none %}Матч идёт{% else %}{{ m.kickoff_at|dt }}{% endif %}{% endmacro %}
+
+{# Карточка матча в списке #}
+{% macro match_row(m) %}
+<a class="match" href="{{ url_for('public.match_detail', match_id=m.match_id) }}">
+  <span class="side home">{{ dot(m.home_color) }}<b>{{ m.home }}</b></span>
+  <span class="score num">{{ score(m) }}</span>
+  <span class="side away"><b>{{ m.away }}</b>{{ dot(m.away_color) }}</span>
+  <span class="meta">Тур {{ m.tour }}, {{ status_label(m) }}{% if m.stadium %}, {{ m.stadium }}{% endif %}</span>
+</a>
+{% endmacro %}
+
+{# Одно событие матча (гол или карточка) #}
+{% macro event_body(e, match_id, is_admin) %}
+  {% if e.kind == 'goal' %}
+    <span class="ball" title="Гол" aria-label="Гол"></span>
+  {% else %}
+    <span class="cardmark {{ e.card_type }}" title="{{ 'Красная' if e.card_type == 'red' else 'Жёлтая' }} карточка"></span>
+  {% endif %}
+  <span class="ev-text">
+    <button type="button" class="linklike" data-player="{{ e.player_id }}">{{ e.player }}</button>
+    {% if e.kind == 'goal' %}
+      {% if e.is_own_goal %}<small>автогол</small>{% elif e.is_penalty %}<small>пенальти</small>{% endif %}
+      {% if e.assist %}<small>передача: {{ e.assist }}</small>{% endif %}
+    {% else %}
+      <small>{{ 'красная карточка' if e.card_type == 'red' else 'жёлтая карточка' }}</small>
+    {% endif %}
+  </span>
+  {% if is_admin %}
+  <form class="inline" method="post"
+        action="{{ url_for('admin.delete_event', match_id=match_id, kind=e.kind, event_id=e.event_id) }}"
+        data-confirm="Удалить это событие? Счёт матча пересчитается.">
+    {{ csrf() }}<button class="btn danger small" type="submit" aria-label="Удалить событие">Удалить</button>
+  </form>
+  {% endif %}
+{% endmacro %}
+
+{# Постраничная навигация, args: словарь с параметрами фильтра #}
+{% macro pager(endpoint, page, pages, args) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Страницы">
+  {% if page > 1 %}<a class="btn ghost small" href="{{ url_for(endpoint, page=page-1, **args) }}">Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ pages }}</span>
+  {% if page < pages %}<a class="btn ghost small" href="{{ url_for(endpoint, page=page+1, **args) }}">Вперёд</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

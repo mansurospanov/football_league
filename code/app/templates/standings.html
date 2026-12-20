@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "macros.html" import dot, match_row, ovr %}
+{% block title %}Турнирная таблица · Футбольная лига{% endblock %}
+
+{% block hero %}
+<div class="hero">
+  <h1>Сезон 2026/27{% if info.current_tour %}, сыграно туров: {{ info.current_tour }} из {{ info.total_tours }}{% endif %}</h1>
+  <p>Завершено матчей: {{ info.finished }} из {{ info.total }}. Забито голов: {{ info.goals }}.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="cols">
+  <section>
+    <h2>Турнирная таблица</h2>
+    <p class="sub">Данные берутся из представления <code>v_standings</code>. За победу 3 очка, за ничью 1.</p>
+    <div class="tw">
+      <table class="standings">
+        <thead><tr><th>#</th><th>Команда</th><th>И</th><th class="hide-sm">В</th><th class="hide-sm">Н</th><th class="hide-sm">П</th><th>Мячи</th><th class="hide-sm">РМ</th><th>О</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr class="{{ 'zone' if loop.index <= 2 else 'rel' if loop.index > rows|length - 3 else '' }}">
+            <td>{{ loop.index }}</td>
+            <td>{{ dot(r.color) }}<a href="{{ url_for('public.team_detail', team_id=r.team_id) }}"><b>{{ r.team }}</b></a></td>
+            <td>{{ r.played }}</td><td class="hide-sm">{{ r.wins }}</td><td class="hide-sm">{{ r.draws }}</td><td class="hide-sm">{{ r.losses }}</td>
+            <td>{{ r.goals_for }}:{{ r.goals_against }}</td>
+            <td class="hide-sm">{{ '%+d'|format(r.goal_diff) if r.goal_diff else '0' }}</td>
+            <td class="pts">{{ r.points }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><span class="key zone"></span>первые два места <span class="key rel"></span>последние три места</p>
+  </section>
+
+  <aside>
+    <h2>Ближайшие матчи</h2>
+    <div class="stack">
+      {% for m in next_matches %}{{ match_row(m) }}{% else %}<p class="empty">Все матчи сезона сыграны.</p>{% endfor %}
+    </div>
+    <h2 class="gap">Лучшие бомбардиры</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Игрок</th><th>Голы</th><th class="hide-sm">Пас</th></tr></thead>
+        <tbody>
+        {% for s in scorers %}
+          <tr data-player="{{ s.player_id }}" tabindex="0"><td><b>{{ s.player }}</b><br><small class="muted">{{ s.team }}</small></td><td class="pts">{{ s.goals }}</td><td class="hide-sm">{{ s.assists }}</td></tr>
+        {% else %}
+          <tr><td colspan="3" class="empty">Голов пока нет.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="more"><a href="{{ url_for('public.scorers') }}">Весь список бомбардиров</a></p>
+  </aside>
+</div>
+{% endblock %}

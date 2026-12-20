@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Вход · Футбольная лига{% endblock %}
+
+{% block content %}
+<section class="loginbox">
+  <h1>Вход</h1>
+  <p class="sub">Зрителям вход не нужен: таблицы и матчи открыты всем. Судья вносит результаты, админ управляет пользователями.</p>
+  <form method="post" action="{{ url_for('auth.login') }}">
+    {{ csrf() }}
+    <label>Логин <input type="text" name="username" autocomplete="username" required autofocus></label>
+    <label>Пароль <input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Войти</button>
+  </form>
+</section>
+{% endblock %}

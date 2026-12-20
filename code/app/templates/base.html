@@ -1,0 +1,63 @@
+{% from "macros.html" import csrf %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Футбольная лига{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2715%27 fill=%27%231f5b3f%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.6%27/%3E%3Cpath d=%27M16 1v30%27 stroke=%27%23fff%27 stroke-width=%271.6%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="{{ url_for('public.standings') }}">Футбольная лига</a>
+      <div class="who">
+        {% if username %}
+          <span>Вы вошли как <b>{{ username }}</b> ({{ role|role_ru }})</span>
+          <form class="inline" method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button class="btn ghost light small" type="submit">Выйти</button></form>
+        {% else %}
+          <a class="btn ghost light small" href="{{ url_for('auth.login') }}">Войти</a>
+        {% endif %}
+      </div>
+    </div>
+    {% block hero %}{% endblock %}
+  </div>
+</header>
+
+{% set ep = request.endpoint or '' %}
+<nav class="tabs" aria-label="Разделы сайта">
+  <div class="wrap">
+    <a href="{{ url_for('public.standings') }}"{% if ep == 'public.standings' %} class="on" aria-current="page"{% endif %}>Таблица</a>
+    <a href="{{ url_for('public.matches') }}"{% if ep in ('public.matches', 'public.match_detail') %} class="on" aria-current="page"{% endif %}>Матчи</a>
+    <a href="{{ url_for('public.scorers') }}"{% if ep == 'public.scorers' %} class="on" aria-current="page"{% endif %}>Бомбардиры</a>
+    <a href="{{ url_for('public.teams') }}"{% if ep in ('public.teams', 'public.team_detail') %} class="on" aria-current="page"{% endif %}>Команды</a>
+    <a href="{{ url_for('public.players') }}"{% if ep == 'public.players' %} class="on" aria-current="page"{% endif %}>Игроки</a>
+    {% if role == 'admin' %}<a href="{{ url_for('admin.index') }}"{% if ep == 'admin.index' %} class="on" aria-current="page"{% endif %}>Админ-панель</a>{% endif %}
+  </div>
+</nav>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}
+<div class="wrap flashes">
+  {% for cat, msg in msgs %}<p class="flash {{ cat }}" role="status">{{ msg }}</p>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="wrap foot">Учебная практика: PostgreSQL, psycopg2, Flask. Названия команд, игроки и результаты вымышлены.</footer>
+
+<div class="ov" id="ov" hidden data-gold="{{ TIER_GOLD }}" data-silver="{{ TIER_SILVER }}">
+  <div class="fc" id="fc" role="dialog" aria-modal="true" aria-label="Карточка игрока"></div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

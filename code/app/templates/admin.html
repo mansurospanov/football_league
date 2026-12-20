@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf %}
+{% block title %}Админ-панель · Футбольная лига{% endblock %}
+
+{% block content %}
+<h1>Админ-панель</h1>
+
+<h2>Роли и права доступа</h2>
+<p class="sub">Сайт подключается к базе под ролью, которая соответствует роли пользователя. Права заданы командами GRANT и REVOKE.</p>
+<div class="tw">
+  <table class="rights left">
+    <thead><tr><th>Роль на сайте</th><th>Роль в PostgreSQL</th><th>Что может</th><th>Как задано</th></tr></thead>
+    <tbody>
+    {% for code, db_role, title, can, sql in rights %}
+      <tr><td><b>{{ title }}</b></td><td><code>{{ db_role }}</code></td><td>{{ can }}</td><td><code>{{ sql }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Пользователи</h2>
+<div class="tw">
+  <table class="left">
+    <thead><tr><th>Логин</th><th>Роль</th><th>Создан</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td><b>{{ u.username }}</b></td><td>{{ u.role|role_ru }}</td><td>{{ u.created_at|dt('%d.%m.%Y %H:%M') }}</td>
+        <td class="act">
+          {% if u.user_id != session.get('user_id') %}
+          <form class="inline" method="post" action="{{ url_for('admin.delete_user', user_id=u.user_id) }}" data-confirm="Удалить пользователя {{ u.username }}?">
+            {{ csrf() }}<button class="btn danger small" type="submit">Удалить</button>
+          </form>
+          {% else %}<small class="muted">это вы</small>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<form class="inlineform" method="post" action="{{ url_for('admin.create_user') }}">
+  {{ csrf() }}
+  <h3>Новый пользователь</h3>
+  <label>Логин <input type="text" name="username" minlength="3" maxlength="40" required></label>
+  <label>Пароль <input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
+  <label>Роль
+    <select name="role"><option value="viewer">Зритель</option><option value="referee">Судья</option><option value="admin">Админ</option></select>
+  </label>
+  <button class="btn" type="submit">Создать</button>
+</form>
+
+<div class="cols two">
+  <section>
+    <h2>Данные в базе</h2>
+    <div class="tw">
+      <table class="left">
+        <thead><tr><th>Таблица</th><th>Строк</th></tr></thead>
+        <tbody>{% for name, n in counts %}<tr><td><code>{{ name }}</code></td><td>{{ n }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <h2>Резервные копии</h2>
+    <p class="sub">Копия создаётся командой <code>pg_dump</code> в папку backups.</p>
+    <form class="inline" method="post" action="{{ url_for('admin.backup') }}">{{ csrf() }}<button class="btn" type="submit">Создать резервную копию</button></form>
+    {% if backups %}
+    <div class="tw gap">
+      <table class="left">
+        <thead><tr><th>Файл</th><th>Размер</th><th>Создан</th></tr></thead>
+        <tbody>{% for b in backups %}<tr><td><code>{{ b.name }}</code></td><td>{{ b.size_kb }} КБ</td><td>{{ b.time|dt('%d.%m %H:%M') }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">Копий пока нет.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

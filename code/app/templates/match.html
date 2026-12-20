@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, dot, score, status_label, event_body %}
+{% block title %}{{ m.home }} — {{ m.away }} · Футбольная лига{% endblock %}
+
+{% block content %}
+<p class="crumb"><a href="{{ url_for('public.matches', tour=m.tour) }}">Тур {{ m.tour }}</a></p>
+<section class="scoreboard">
+  <a class="tm" href="{{ url_for('public.team_detail', team_id=m.home_team_id) }}">{{ dot(m.home_color) }}<span>{{ m.home }}</span></a>
+  <div class="mid">
+    <div class="big num">{{ score(m) }}</div>
+    <div class="state">{{ status_label(m) }}</div>
+  </div>
+  <a class="tm away" href="{{ url_for('public.team_detail', team_id=m.away_team_id) }}"><span>{{ m.away }}</span>{{ dot(m.away_color) }}</a>
+  <p class="where">{{ m.kickoff_at|dt('%d.%m.%Y %H:%M') }}{% if m.stadium %}, {{ m.stadium }}{% endif %}</p>
+</section>
+
+<h2>События матча</h2>
+{% if events %}
+<div class="events">
+  {% for e in events %}
+  {% set left = e.team_id == m.home_team_id %}
+  <div class="ev">
+    <div class="l">{% if left %}{{ event_body(e, m.match_id, role == 'admin') }}{% endif %}</div>
+    <div class="min num">{{ e.minute }}'</div>
+    <div class="r">{% if not left %}{{ event_body(e, m.match_id, role == 'admin') }}{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Событий пока нет: голов и карточек не было.</p>
+{% endif %}
+
+{% if is_staff and squads is not none %}
+<section class="panel" aria-label="Панель судьи">
+  <h2>Панель судьи</h2>
+  <p class="sub">Гол и новый счёт сохраняются одной операцией, поэтому они всегда совпадают.</p>
+
+  <div class="forms">
+    <form method="post" action="{{ url_for('referee.add_goal', match_id=m.match_id) }}" data-goal-form>
+      {{ csrf() }}
+      <h3>Записать гол</h3>
+      <label>Кто забил
+        <select name="player_id" id="goal-player" required>
+          <option value="">Выберите игрока</option>
+          {% for team_id, name in ((m.home_team_id, m.home), (m.away_team_id, m.away)) %}
+          <optgroup label="{{ name }}">
+            {% for p in squads if p.team_id == team_id %}<option value="{{ p.player_id }}" data-team="{{ p.team_id }}">{{ p.shirt_number }}. {{ p.full_name }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Минута <input type="number" name="minute" min="1" max="130" value="1" required></label>
+      <label>Передача
+        <select name="assist_id" id="goal-assist">
+          <option value="">Без передачи</option>
+          {% for p in squads %}<option value="{{ p.player_id }}" data-team="{{ p.team_id }}">{{ p.full_name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="is_penalty"> Пенальти</label>
+      <label class="check"><input type="checkbox" name="is_own_goal"> Автогол (засчитается сопернику)</label>
+      <button class="btn" type="submit">Записать гол</button>
+    </form>
+
+    <form method="post" action="{{ url_for('referee.add_card', match_id=m.match_id) }}">
+      {{ csrf() }}
+      <h3>Показать карточку</h3>
+      <label>Игрок
+        <select name="player_id" required>
+          <option value="">Выберите игрока</option>
+          {% for team_id, name in ((m.home_team_id, m.home), (m.away_team_id, m.away)) %}
+          <optgroup label="{{ name }}">
+            {% for p in squads if p.team_id == team_id %}<option value="{{ p.player_id }}">{{ p.shirt_number }}. {{ p.full_name }}</option>{% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Минута <input type="number" name="minute" min="1" max="130" value="1" required></label>
+      <label>Цвет
+        <select name="card_type"><option value="yellow">Жёлтая</option><option value="red">Красная</option></select>
+      </label>
+      <button class="btn" type="submit">Записать карточку</button>
+    </form>
+
+    <form method="post" action="{{ url_for('referee.set_status', match_id=m.match_id) }}">
+      {{ csrf() }}
+      <h3>Статус матча</h3>
+      {% if m.status == 'finished' %}
+        <p>Матч завершён и учитывается в таблице.</p>
+        <input type="hidden" name="finished" value="0">
+        <button class="btn ghost" type="submit">Вернуть в расписание</button>
+      {% else %}
+        <p>Пока матч не завершён, он не попадает в турнирную таблицу.</p>
+        <input type="hidden" name="finished" value="1">
+        <button class="btn" type="submit">Завершить матч</button>
+      {% endif %}
+    </form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
